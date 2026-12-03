@@ -240,84 +240,97 @@ export default function ACFUganda2027Page() {
   return (
     <main className="bg-white text-gray-900">
       <section
-        className="relative min-h-[78vh] flex items-center pt-28 overflow-hidden"
+        className="relative flex min-h-[calc(100svh-6rem)] items-center overflow-hidden"
         style={{
           backgroundImage:
-            "linear-gradient(135deg, rgba(14,60,28,0.92), rgba(11,39,22,0.8), rgba(250,180,74,0.58)), url('/uganda2027/uganda.png')",
-          backgroundSize: "cover, 420px 420px",
-          backgroundPosition: "center, center right 8%",
+            "linear-gradient(135deg, rgba(14,60,28,0.94), rgba(11,39,22,0.86), rgba(250,180,74,0.5)), url('/uganda2027/uganda.png')",
+          backgroundSize: "cover, 360px 360px",
+          backgroundPosition: "center, center right 6%",
           backgroundRepeat: "no-repeat, no-repeat",
         }}
       >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.2),_transparent_40%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.18),_transparent_42%)]" />
 
-        <div className="relative max-w-7xl mx-auto px-6 py-16 text-white">
-          <div className="mb-8 flex flex-wrap items-center justify-center gap-5 sm:gap-8">
+        <div className="relative mx-auto w-full max-w-7xl px-6 py-8 text-white sm:py-10">
+          <div className="mb-5 flex flex-wrap items-center gap-3 sm:gap-5">
             <img
               src="/uganda2027/uganda.png"
               alt="Uganda government emblem"
-              className="h-32 w-32 rounded-full border-2 border-white/30 bg-white/10 p-2 shadow-lg sm:h-36 sm:w-36"
+              className="h-16 w-16 rounded-full border-2 border-white/30 bg-white/10 p-1.5 shadow-lg sm:h-20 sm:w-20"
             />
             <img
               src="/uganda2027/acf-uganda-logo-white.png"
-              alt="Africa Childcare Forum Uganda 2027 logo"
-              className="h-28 w-auto object-contain drop-shadow-[0_10px_25px_rgba(0,0,0,0.25)] sm:h-36"
+              alt="Africa Childcare Forum Uganda 2027"
+              className="h-14 w-auto max-w-[150px] object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.25)] sm:h-20 sm:max-w-[190px]"
+            />
+            <img
+              src="/images/cac-logos.webp"
+              alt="Collaborative Action for Childcare"
+              className="h-14 w-auto max-w-[180px] rounded-lg bg-white px-2 py-1 object-contain shadow sm:h-[4.5rem] sm:max-w-[220px]"
             />
           </div>
 
-          <h1 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold leading-tight max-w-4xl">
+          <p className="text-sm font-bold tracking-[0.18em] text-[#FFD2C8] sm:text-base">
+            #ACFUganda2027
+          </p>
+
+          <h1 className="mt-2 max-w-4xl text-3xl font-extrabold leading-tight sm:text-5xl">
             Africa Childcare Forum
             <span className="block text-[#FFB4A6]">Uganda 2027</span>
           </h1>
 
-          <p className="mt-6 text-xl sm:text-2xl font-semibold max-w-3xl">
+          <p className="mt-3 max-w-3xl text-lg font-semibold sm:text-xl">
             The Africa Promise: Financing Africa’s Childcare Future
           </p>
 
-          <p className="mt-4 text-base sm:text-lg text-gray-200 max-w-2xl">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-4 py-2 text-sm font-semibold sm:text-base">
+              <Calendar size={18} className="text-[#E5553C]" />
+              May 17–21, 2027
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-4 py-2 text-sm sm:text-base">
+              <MapPin size={18} className="text-[#E5553C]" />
+              Speke Resort Munyonyo, Kampala
+            </span>
+            <a
+              href="/event-register"
+              className="inline-flex rounded-lg bg-[#E5553C] px-6 py-2.5 font-semibold text-white shadow transition hover:bg-[#cc4a35]"
+            >
+              Register for Uganda 2027
+            </a>
+          </div>
+
+          <p className="mt-4 max-w-2xl text-sm text-gray-200 sm:text-base">
             Government-led. Ecosystem-designed. Evidence-driven. Locally owned.
+            Share the Forum with #ACFUganda2027.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm sm:text-base text-gray-200">
-            <span className="inline-flex items-center gap-2">
-              <MapPin size={18} className="text-[#E5553C]" />
-              Speke Resort Munyonyo, Kampala, Uganda
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <Calendar size={18} className="text-[#E5553C]" />
-              May 17–21, 2027 · 5 days
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <Users size={18} className="text-[#E5553C]" />
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <span className="inline-flex items-center gap-2 text-sm text-gray-200">
+              <Users size={16} className="text-[#E5553C]" />
               ~250 local + 250 international delegates
             </span>
-          </div>
-          {countdown && (
-            <div
-              className="mt-7 inline-flex flex-col gap-2 rounded-xl border border-white/20 bg-black/20 px-5 py-4 backdrop-blur-sm"
-              aria-label="Countdown to the Africa Childcare Forum Uganda 2027"
-            >
-              <span className="text-sm font-semibold uppercase tracking-wider text-white/80">
-                Countdown to the Forum
-              </span>
-              <div className="flex flex-wrap gap-x-5 gap-y-2 text-center">
-                {Object.entries(countdown).map(([unit, value]) => (
-                  <span key={unit} className="min-w-12">
-                    <span className="block text-2xl font-bold tabular-nums sm:text-3xl">
-                      {value}
+            {countdown && (
+              <div
+                className="inline-flex items-center gap-4 rounded-xl border border-white/20 bg-black/20 px-4 py-2 backdrop-blur-sm"
+                aria-label="Countdown to the Africa Childcare Forum Uganda 2027"
+              >
+                <span className="text-xs font-semibold uppercase tracking-wider text-white/75">
+                  Countdown
+                </span>
+                <div className="flex gap-3 text-center">
+                  {Object.entries(countdown).map(([unit, value]) => (
+                    <span key={unit} className="min-w-8">
+                      <span className="block text-lg font-bold tabular-nums leading-none sm:text-xl">
+                        {value}
+                      </span>
+                      <span className="text-[10px] capitalize text-white/70">{unit}</span>
                     </span>
-                    <span className="text-xs capitalize text-white/75">{unit}</span>
-                  </span>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-          <a
-            href="/event-register"
-            className="mt-8 inline-flex rounded-lg bg-[#E5553C] px-6 py-3 font-semibold text-white shadow transition hover:bg-[#cc4a35]"
-          >
-            Register for Uganda 2027
-          </a>
+            )}
+          </div>
         </div>
       </section>
 
