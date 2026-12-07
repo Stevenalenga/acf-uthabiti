@@ -24,6 +24,7 @@ const nextConfig = {
   serverExternalPackages: ["pdfkit", "fontkit", "linebreak", "png-js"],
   async redirects() {
     return [
+      { source: "/register", destination: "/event-register", permanent: true },
       { source: "/acf-blog-preview", destination: "/blog", permanent: true },
       { source: "/acf-blog-preview/:slug", destination: "/blog/:slug", permanent: true },
       ...mombasaArchiveRoutes.map((route) => ({

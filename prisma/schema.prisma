@@ -260,6 +260,23 @@ model NewsletterSubscriber {
   @@index([email])
 }
 
+model mailing_list_contact_tbl {
+  contact_id  BigInt   @id @default(autoincrement())
+  list_name   String   @default("acf-communications")
+  email       String
+  name        String?
+  source      String
+  is_active   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([list_name, email])
+  @@index([email])
+  @@index([list_name])
+  @@index([source])
+  @@index([is_active])
+}
+
 model participant_logbook_tbl {
   logbook_id         BigInt   @id @default(autoincrement())
   participant_id     BigInt?
