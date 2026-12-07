@@ -22,6 +22,8 @@ import {
   formatPromoEndDate,
   PROMO_DISCOUNT,
   KE_GOVERNMENT_OFFICIAL_FEE_KES,
+  convertUsdToKes,
+  FAMILY_BANK_USD_TO_KES,
 } from "@/lib/documents/constants";
 
 const FIELD_ORDER = [
@@ -193,6 +195,18 @@ export default function RegistrationPage({ governmentOfficial = false }) {
     fee != null &&
     standardFee != null &&
     Number(fee) < Number(standardFee);
+
+  const formatRegistrationAmount = (usdAmount) => {
+    const value = Number(usdAmount);
+    if (!Number.isFinite(value)) return "";
+    if (form.invoiceCurrency === "KES") {
+      return `KES ${convertUsdToKes(value).toLocaleString("en-KE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`;
+    }
+    return `$${value.toFixed(2)} USD`;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -679,7 +693,7 @@ export default function RegistrationPage({ governmentOfficial = false }) {
             <FormTextarea
               span
               label="Visa invitation letter"
-              helper="If you require a visa invitation letter for travel to Kenya, provide your passport details here. Details will be used strictly for visa support."
+              helper="If you require a visa invitation letter for travel to Uganda, provide your passport details here. Details will be used strictly for visa support."
               name="visaInfo"
               value={form.visaInfo}
               onChange={handleChange}
@@ -960,14 +974,20 @@ export default function RegistrationPage({ governmentOfficial = false }) {
                 >
                   {feeIsDiscounted && (
                     <span className="mr-3 text-lg text-gray-400 line-through font-medium">
-                      ${standardFee}
+                      {formatRegistrationAmount(standardFee)}
                     </span>
                   )}
-                  ${fee}
+                  {formatRegistrationAmount(fee)}
                 </p>
                 <p className="text-xs text-gray-600 mt-2">
                   Accommodation not included in the price total
                 </p>
+                {form.invoiceCurrency === "KES" && (
+                  <p className="text-xs text-gray-600 mt-1">
+                    US${Number(fee).toFixed(2)} converted at Family Bank rate
+                    KES {FAMILY_BANK_USD_TO_KES} = US$1
+                  </p>
+                )}
                 {feeIsDiscounted && (
                   <p className="text-xs text-green-700 mt-1">
                     Offer ends {promoEnds}

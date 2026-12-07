@@ -14,7 +14,6 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PARTNER_RAW = `
 Suzanne Ehlers <info@usaforunhcr.org>
 Sjabarkhail <sjabarkhail@usaforunhcr.org>
-Monia from UNHCR <donors@unhcr.org>
 kasina@unhcr.org
 Mtengela <mtengela@unhcr.org>
 CODKI <codki@unhcr.org>
