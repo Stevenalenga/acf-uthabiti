@@ -26,7 +26,16 @@ const nextConfig = {
     return [
       { source: "/register", destination: "/event-register", permanent: true },
       { source: "/acf-blog-preview", destination: "/blog", permanent: true },
-      { source: "/acf-blog-preview/:slug", destination: "/blog/:slug", permanent: true },
+      {
+        source: "/acf-blog-preview/:slug",
+        destination: "https://uthabitiafrica.org/blog/:slug",
+        permanent: true,
+      },
+      {
+        source: "/blog/:slug",
+        destination: "https://uthabitiafrica.org/blog/:slug",
+        permanent: true,
+      },
       ...mombasaArchiveRoutes.map((route) => ({
         source: `/${route}/:path*`,
         destination: `/acf-mombasa-2026/${route}/:path*`,

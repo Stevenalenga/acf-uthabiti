@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { BLOG_BASE_PATH, getBlogs } from "@/lib/blog";
+import { UTHABITI_BLOG_BASE, UTHABITI_HOME, getBlogs, uthabitiPostUrl } from "@/lib/blog";
 
 // Re-evaluate publish schedule every minute (ISR)
 export const revalidate = 60;
@@ -28,14 +27,37 @@ export default function BlogIndexPage() {
           Africa Childcare Forum Blog
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg text-stone-600">
-          Reflections on building stronger childcare systems across Africa. New
-          posts are published daily at 11:00 EAT.
+          Reflections on building stronger childcare systems across Africa. Full
+          articles are published on the Uthabiti Africa blog.
+        </p>
+        <p className="mx-auto mt-4 max-w-2xl text-sm text-stone-600">
+          Read more on{" "}
+          <a
+            href={UTHABITI_BLOG_BASE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-amber-700 hover:underline"
+          >
+            uthabitiafrica.org/blog
+          </a>
+          , and learn more about the organisation at{" "}
+          <a
+            href={UTHABITI_HOME}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-amber-700 hover:underline"
+          >
+            Uthabiti Africa
+          </a>
+          .
         </p>
       </header>
 
       <section className="mx-auto max-w-6xl px-6">
-        <Link
-          href={`${BLOG_BASE_PATH}/${featured.slug}`}
+        <a
+          href={uthabitiPostUrl(featured.slug)}
+          target="_blank"
+          rel="noopener noreferrer"
           className="group grid overflow-hidden rounded-3xl bg-white shadow-lg md:grid-cols-2"
         >
           <img
@@ -52,14 +74,19 @@ export default function BlogIndexPage() {
             <span className="mt-6 text-sm font-medium text-stone-500">
               {featured.author} · {featured.readMinutes} min read
             </span>
+            <span className="mt-4 inline-flex text-sm font-semibold text-amber-700 group-hover:underline">
+              Read more on Uthabiti Africa →
+            </span>
           </div>
-        </Link>
+        </a>
 
         <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((b) => (
-            <Link
+            <a
               key={b.slug}
-              href={`${BLOG_BASE_PATH}/${b.slug}`}
+              href={uthabitiPostUrl(b.slug)}
+              target="_blank"
+              rel="noopener noreferrer"
               className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow transition hover:-translate-y-1 hover:shadow-xl"
             >
               <img src={b.images[0]} alt={b.title} className="h-52 w-full object-cover" />
@@ -71,9 +98,38 @@ export default function BlogIndexPage() {
                 <span className="mt-auto pt-4 text-xs text-stone-500">
                   {b.author} · {b.readMinutes} min read
                 </span>
+                <span className="mt-3 text-sm font-semibold text-amber-700 group-hover:underline">
+                  Read more →
+                </span>
               </div>
-            </Link>
+            </a>
           ))}
+        </div>
+
+        <div className="mt-14 rounded-2xl border border-amber-200 bg-white px-6 py-8 text-center shadow-sm">
+          <h2 className="text-xl font-bold text-stone-900">Learn more about Uthabiti Africa</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-stone-600">
+            These ACF posts are published on the Uthabiti Africa blog, alongside more writing
+            about childcare systems, the care economy and the organisation&apos;s work across Africa.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={UTHABITI_BLOG_BASE}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex rounded-lg bg-amber-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
+            >
+              Visit the Uthabiti blog
+            </a>
+            <a
+              href={UTHABITI_HOME}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex rounded-lg border border-amber-700 px-5 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-50"
+            >
+              About Uthabiti Africa
+            </a>
+          </div>
         </div>
       </section>
     </main>
