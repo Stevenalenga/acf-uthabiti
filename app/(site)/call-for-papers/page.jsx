@@ -1,4 +1,4 @@
-import { PageHero, PageSection, PendingNote } from "@/components/site/PageShell";
+import { PageHero, PageSection, PrimaryLink, SecondaryLink } from "@/components/site/PageShell";
 
 const who = [
   "Academic researchers, universities, and policy think tanks.",
@@ -62,7 +62,9 @@ export default function CallForPapersPage() {
         kicker="3rd Africa Childcare Forum · ACF Uganda 2027"
         title="Call for Papers"
         lede="17–21 May 2027, Kampala, Uganda. Scientific and practitioner abstracts for Financing Africa’s Childcare Future."
-      />
+      >
+        <PrimaryLink href="/call-for-papers/submit">Submit an abstract</PrimaryLink>
+      </PageHero>
 
       <PageSection>
         <div className="max-w-3xl space-y-4 text-lg leading-relaxed text-gray-700">
@@ -169,13 +171,18 @@ export default function CallForPapersPage() {
             </tbody>
           </table>
         </div>
-        <div className="mt-6 max-w-3xl space-y-3">
-          <PendingNote>
-            Submission link: to be confirmed. The public form will be added here when the organisers approve the platform.
-          </PendingNote>
-          <PendingNote>
-            Enquiries and secretariat contact: to be confirmed. The organiser email will be published on this page when it is supplied.
-          </PendingNote>
+        <div className="mt-6 max-w-3xl space-y-4">
+          <p className="text-lg text-gray-700">
+            Submit online by 31 January 2027. Enquiries:{" "}
+            <a href="mailto:acf@uthabitiafrica.org" className="font-semibold text-[#E5553C] hover:underline">
+              acf@uthabitiafrica.org
+            </a>
+            .
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <PrimaryLink href="/call-for-papers/submit">Submit an abstract</PrimaryLink>
+            <SecondaryLink href="/event-register">Register for the Forum</SecondaryLink>
+          </div>
         </div>
       </PageSection>
     </main>

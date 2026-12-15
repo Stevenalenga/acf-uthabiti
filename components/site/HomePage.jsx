@@ -83,7 +83,7 @@ export default function HomePage() {
             </span>
             <PrimaryLink href="/event-register">Participate in the Forum</PrimaryLink>
             <SecondaryLink href="/acfuganda2027" onDark>Explore ACF Uganda 2027</SecondaryLink>
-            <SecondaryLink href="/call-for-papers" onDark>Submit an Abstract</SecondaryLink>
+            <SecondaryLink href="/call-for-papers/submit" onDark>Submit an Abstract</SecondaryLink>
           </div>
           <p className="mt-4 max-w-3xl text-sm text-gray-200">
             3rd Africa Childcare Forum · Theme: Financing Africa’s Childcare Future

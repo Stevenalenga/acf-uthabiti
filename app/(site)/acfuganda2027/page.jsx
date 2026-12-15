@@ -18,7 +18,7 @@ export default function ACFUganda2027Page() {
         lede="Financing Africa’s Childcare Future. 17–21 May 2027, Kampala, Uganda."
       >
         <PrimaryLink href="/event-register">Register for the Forum</PrimaryLink>
-        <SecondaryLink href="/call-for-papers" onDark>Submit an Abstract</SecondaryLink>
+        <SecondaryLink href="/call-for-papers/submit" onDark>Submit an Abstract</SecondaryLink>
         <SecondaryLink href="/partners" onDark>Partner with ACF Uganda 2027</SecondaryLink>
       </PageHero>
 

@@ -10,6 +10,9 @@ import {
   CFP_EVENT,
   CFP_MAX_WORDS,
   CFP_MIN_WORDS,
+  isAllowedAbstractSubTheme,
+  isAllowedAbstractTheme,
+  isAllowedAbstractType,
   isAllowedFormat,
   isAllowedStakeholder,
   isAllowedSubTheme,
@@ -18,6 +21,7 @@ import {
   saveAbstractFile,
   wordCount,
 } from "@/lib/cfp";
+import { CFP_LANGUAGES } from "@/lib/cfpConstants";
 
 function clean(value) {
   return String(value || "").replace(/\s+/g, " ").trim();
@@ -44,9 +48,169 @@ function parseAuthors(raw) {
   }
 }
 
+function fail(error, status = 400) {
+  return Response.json({ error }, { status });
+}
+
+async function persistAndNotify({
+  kind,
+  fullName,
+  email,
+  phone,
+  country,
+  organization,
+  jobTitle,
+  stakeholderType,
+  abstractTitle,
+  theme,
+  subTheme,
+  keywords,
+  abstractText,
+  presentationFormat,
+  duration,
+  preferredTiming,
+  language,
+  coOrganisers,
+  sessionDesign,
+  expectedOutcomes,
+  authors,
+  targetAudience,
+  learningObjectives,
+  materials,
+  focusAreas,
+  feeConfirmed,
+  department,
+  file,
+}) {
+  let savedFile = null;
+  try {
+    savedFile = await saveAbstractFile(file);
+  } catch (fileError) {
+    return fail(fileError.message || "Could not save the uploaded file.");
+  }
+
+  const reference = nextSubmissionReference();
+  const isAbstract = kind === "abstract";
+
+  const row = await prisma.abstract_submission_tbl.create({
+    data: {
+      reference,
+      full_name: fullName,
+      email,
+      phone: phone || null,
+      country,
+      organization,
+      job_title: jobTitle || null,
+      department: department || null,
+      stakeholder_type: stakeholderType,
+      abstract_title: abstractTitle,
+      theme,
+      sub_theme: subTheme,
+      keywords: keywords || null,
+      abstract_text: abstractText,
+      presentation_format: presentationFormat,
+      duration: duration || null,
+      preferred_timing: preferredTiming || null,
+      language,
+      co_organisers: coOrganisers || null,
+      session_design: sessionDesign || null,
+      expected_outcomes: expectedOutcomes || null,
+      authors_json: JSON.stringify(authors),
+      target_audience: targetAudience || null,
+      learning_objectives: learningObjectives || null,
+      materials: materials || null,
+      focus_areas: focusAreas || null,
+      fee_confirmed: Boolean(feeConfirmed),
+      original_file_name: savedFile?.originalName || null,
+      stored_file: savedFile?.storedFile || null,
+      mime_type: savedFile?.mimeType || null,
+      file_size: savedFile?.fileSize || null,
+      status: "RECEIVED",
+    },
+  });
+
+  const ackSubject = isAbstract
+    ? `Abstract received — ${reference}`
+    : `Session proposal received — ${reference}`;
+  const notifySubject = isAbstract
+    ? `New abstract ${reference}`
+    : `New session proposal ${reference}`;
+
+  try {
+    await transporter.sendMail({
+      from: `"Africa Childcare Forum Secretariat" <${process.env.EMAIL_USER}>`,
+      to: email,
+      replyTo: CFP_EVENT.supportEmail,
+      subject: ackSubject,
+      html: cfpAcknowledgementTemplate({
+        kind,
+        name: fullName,
+        reference,
+        title: abstractTitle,
+        theme,
+        organization,
+      }),
+    });
+    await logMail({
+      kind: "CFP_ACK",
+      to: email,
+      document: reference,
+      status: "SENT",
+    });
+  } catch (mailError) {
+    console.error("CFP acknowledgement email failed:", mailError);
+    await logMail({
+      kind: "CFP_ACK",
+      to: email,
+      document: reference,
+      status: "FAILED",
+      error: mailError?.message || String(mailError),
+    });
+  }
+
+  const notifyTo =
+    process.env.CFP_NOTIFY_EMAIL ||
+    process.env.EMAIL_TO ||
+    CFP_EVENT.supportEmail;
+  try {
+    await transporter.sendMail({
+      from: `"Africa Childcare Forum Secretariat" <${process.env.EMAIL_USER}>`,
+      to: notifyTo,
+      cc: "steven.alenga@uthabitiafrica.org",
+      replyTo: email,
+      subject: notifySubject,
+      html: cfpSecretariatTemplate({
+        kind,
+        name: fullName,
+        email,
+        organization,
+        reference,
+        title: abstractTitle,
+        theme,
+        stakeholder: stakeholderType,
+      }),
+    });
+  } catch (notifyError) {
+    console.error("CFP secretariat notify failed:", notifyError);
+  }
+
+  return Response.json(
+    safeJson({
+      success: true,
+      reference,
+      submissionId: String(row.submission_id),
+      message: isAbstract
+        ? "Your abstract has been received. A confirmation email has been sent."
+        : "Your session proposal has been received. A confirmation email has been sent.",
+    }),
+    { status: 201 },
+  );
+}
+
 export async function POST(req) {
   try {
     const form = await req.formData();
+    const kind = clean(form.get("kind")).toLowerCase() === "abstract" ? "abstract" : "session";
     const fullName = clean(form.get("fullName"));
     const email = clean(form.get("email")).toLowerCase();
     const phone = clean(form.get("phone"));
@@ -58,6 +222,8 @@ export async function POST(req) {
     const abstractTitle = clean(form.get("abstractTitle"));
     const theme = clean(form.get("theme"));
     const subTheme = clean(form.get("subTheme"));
+    const secondaryTheme = clean(form.get("secondaryTheme"));
+    const keywords = clean(form.get("keywords"));
     const abstractText = String(form.get("abstractText") || "").trim();
     const presentationFormat = clean(form.get("presentationFormat"));
     const duration = clean(form.get("duration"));
@@ -81,189 +247,132 @@ export async function POST(req) {
     const file = form.get("file");
 
     if (!fullName || !email.includes("@") || !country || !organization) {
-      return Response.json(
-        { error: "Please complete the contact person and lead organisation details." },
-        { status: 400 },
-      );
+      return fail("Please complete the corresponding author and institution details.");
     }
     if (!isAllowedStakeholder(stakeholderType)) {
-      return Response.json(
-        { error: "Please select the lead organisation type." },
-        { status: 400 },
-      );
+      return fail("Please select your organisation type.");
     }
     if (!abstractTitle) {
-      return Response.json({ error: "Please enter the session title." }, { status: 400 });
+      return fail(kind === "abstract" ? "Please enter the abstract title." : "Please enter the session title.");
     }
-    if (!isAllowedFormat(presentationFormat)) {
-      return Response.json({ error: "Please choose a valid session format." }, { status: 400 });
-    }
-    if (!duration || !language || !preferredTiming) {
-      return Response.json(
-        { error: "Please select duration, language and preferred timing." },
-        { status: 400 },
-      );
-    }
-    if (!isAllowedTheme(theme) || !isAllowedSubTheme(theme, subTheme)) {
-      return Response.json(
-        { error: "Please select a primary theme and a matching sub-theme." },
-        { status: 400 },
-      );
-    }
-    if (!authors.length) {
-      return Response.json(
-        { error: "Add at least one author, speaker or facilitator." },
-        { status: 400 },
-      );
+    if (!CFP_LANGUAGES.includes(language)) {
+      return fail("Please select English or French.");
     }
 
     const words = wordCount(abstractText);
     if (words < CFP_MIN_WORDS || words > CFP_MAX_WORDS) {
-      return Response.json(
-        {
-          error: `The session summary must be between ${CFP_MIN_WORDS} and ${CFP_MAX_WORDS} words (currently ${words}).`,
-        },
-        { status: 400 },
+      return fail(
+        `The ${kind === "abstract" ? "abstract" : "session summary"} must be between ${CFP_MIN_WORDS} and ${CFP_MAX_WORDS} words (currently ${words}).`,
       );
     }
-    if (!sessionDesign || !expectedOutcomes) {
-      return Response.json(
-        { error: "Please complete session design and expected outcomes." },
-        { status: 400 },
-      );
-    }
-    if (presentationFormat === "Capacity Building Session" && (!targetAudience || !learningObjectives)) {
-      return Response.json(
-        { error: "Capacity building sessions need a target audience and learning objectives." },
-        { status: 400 },
-      );
-    }
-    if (!feeConfirmed) {
-      return Response.json(
-        { error: "Please confirm the USD 2,500 proposal fee." },
-        { status: 400 },
+    if (!authors.length) {
+      return fail(
+        kind === "abstract"
+          ? "Add at least the corresponding author."
+          : "Add at least one author, speaker or facilitator.",
       );
     }
 
-    let savedFile = null;
-    try {
-      savedFile = await saveAbstractFile(file);
-    } catch (fileError) {
-      return Response.json(
-        { error: fileError.message || "Could not save the uploaded file." },
-        { status: 400 },
-      );
-    }
+    if (kind === "abstract") {
+      if (!isAllowedAbstractType(presentationFormat)) {
+        return fail("Please choose a valid submission type.");
+      }
+      if (!isAllowedAbstractTheme(theme) || !isAllowedAbstractSubTheme(theme, subTheme)) {
+        return fail("Please select a primary theme and a matching sub-theme.");
+      }
+      if (secondaryTheme && !isAllowedAbstractTheme(secondaryTheme)) {
+        return fail("Please choose a valid secondary theme, or leave it blank.");
+      }
+      if (secondaryTheme && secondaryTheme === theme) {
+        return fail("Secondary theme must be different from the primary theme.");
+      }
+      if (!keywords) {
+        return fail("Please add three to five keywords.");
+      }
 
-    const reference = nextSubmissionReference();
-
-    const row = await prisma.abstract_submission_tbl.create({
-      data: {
-        reference,
-        full_name: fullName,
+      return persistAndNotify({
+        kind,
+        fullName,
         email,
-        phone: phone || null,
+        phone,
         country,
         organization,
-        job_title: jobTitle || null,
-        department: null,
-        stakeholder_type: stakeholderType,
-        abstract_title: abstractTitle,
+        jobTitle,
+        stakeholderType,
+        abstractTitle,
         theme,
-        sub_theme: subTheme,
-        keywords: focusAreas || null,
-        abstract_text: abstractText,
-        presentation_format: presentationFormat,
-        duration,
-        preferred_timing: preferredTiming,
+        subTheme,
+        keywords,
+        abstractText,
+        presentationFormat,
+        duration: "",
+        preferredTiming: "",
         language,
-        co_organisers: coOrganisers || null,
-        session_design: sessionDesign,
-        expected_outcomes: expectedOutcomes,
-        authors_json: JSON.stringify(authors),
-        target_audience: targetAudience || null,
-        learning_objectives: learningObjectives || null,
-        materials: materials || null,
-        focus_areas: focusAreas || null,
-        fee_confirmed: true,
-        original_file_name: savedFile?.originalName || null,
-        stored_file: savedFile?.storedFile || null,
-        mime_type: savedFile?.mimeType || null,
-        file_size: savedFile?.fileSize || null,
-        status: "RECEIVED",
-      },
+        coOrganisers: "",
+        sessionDesign: "",
+        expectedOutcomes: "",
+        authors,
+        targetAudience: "",
+        learningObjectives: "",
+        materials: "",
+        focusAreas,
+        feeConfirmed: false,
+        department: secondaryTheme || null,
+        file,
+      });
+    }
+
+    if (!isAllowedFormat(presentationFormat)) {
+      return fail("Please choose a valid session format.");
+    }
+    if (!duration || !preferredTiming) {
+      return fail("Please select duration and preferred timing.");
+    }
+    if (!isAllowedTheme(theme) || !isAllowedSubTheme(theme, subTheme)) {
+      return fail("Please select a primary theme and a matching sub-theme.");
+    }
+    if (!sessionDesign || !expectedOutcomes) {
+      return fail("Please complete session design and expected outcomes.");
+    }
+    if (presentationFormat === "Capacity Building Session" && (!targetAudience || !learningObjectives)) {
+      return fail("Capacity building sessions need a target audience and learning objectives.");
+    }
+    if (!feeConfirmed) {
+      return fail("Please confirm the USD 2,500 proposal fee.");
+    }
+
+    return persistAndNotify({
+      kind,
+      fullName,
+      email,
+      phone,
+      country,
+      organization,
+      jobTitle,
+      stakeholderType,
+      abstractTitle,
+      theme,
+      subTheme,
+      keywords: focusAreas || null,
+      abstractText,
+      presentationFormat,
+      duration,
+      preferredTiming,
+      language,
+      coOrganisers,
+      sessionDesign,
+      expectedOutcomes,
+      authors,
+      targetAudience,
+      learningObjectives,
+      materials,
+      focusAreas,
+      feeConfirmed: true,
+      department: null,
+      file,
     });
-
-    try {
-      await transporter.sendMail({
-        from: `"Africa Childcare Forum Secretariat" <${process.env.EMAIL_USER}>`,
-        to: email,
-        replyTo: CFP_EVENT.supportEmail,
-        subject: `Session proposal received — ${reference}`,
-        html: cfpAcknowledgementTemplate({
-          name: fullName,
-          reference,
-          title: abstractTitle,
-          theme,
-          organization,
-        }),
-      });
-      await logMail({
-        kind: "CFP_ACK",
-        to: email,
-        document: reference,
-        status: "SENT",
-      });
-    } catch (mailError) {
-      console.error("CFP acknowledgement email failed:", mailError);
-      await logMail({
-        kind: "CFP_ACK",
-        to: email,
-        document: reference,
-        status: "FAILED",
-        error: mailError?.message || String(mailError),
-      });
-    }
-
-    const notifyTo =
-      process.env.CFP_NOTIFY_EMAIL ||
-      process.env.EMAIL_TO ||
-      CFP_EVENT.supportEmail;
-    try {
-      await transporter.sendMail({
-        from: `"Africa Childcare Forum Secretariat" <${process.env.EMAIL_USER}>`,
-        to: notifyTo,
-        cc: "steven.alenga@uthabitiafrica.org",
-        replyTo: email,
-        subject: `New session proposal ${reference}`,
-        html: cfpSecretariatTemplate({
-          name: fullName,
-          email,
-          organization,
-          reference,
-          title: abstractTitle,
-          theme,
-          stakeholder: stakeholderType,
-        }),
-      });
-    } catch (notifyError) {
-      console.error("CFP secretariat notify failed:", notifyError);
-    }
-
-    return Response.json(
-      safeJson({
-        success: true,
-        reference,
-        submissionId: String(row.submission_id),
-        message: "Your session proposal has been received. A confirmation email has been sent.",
-      }),
-      { status: 201 },
-    );
   } catch (error) {
     console.error("CFP submit failed:", error);
-    return Response.json(
-      { error: "Submission failed. Please try again." },
-      { status: 500 },
-    );
+    return fail("Submission failed. Please try again.", 500);
   }
 }
