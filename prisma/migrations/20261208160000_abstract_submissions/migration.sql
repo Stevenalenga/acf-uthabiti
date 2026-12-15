@@ -1,0 +1,33 @@
+-- CreateTable
+CREATE TABLE `abstract_submission_tbl` (
+    `submission_id` BIGINT NOT NULL AUTO_INCREMENT,
+    `reference` VARCHAR(191) NOT NULL,
+    `full_name` VARCHAR(191) NOT NULL,
+    `email` VARCHAR(191) NOT NULL,
+    `phone` VARCHAR(191) NULL,
+    `country` VARCHAR(191) NOT NULL,
+    `organization` VARCHAR(191) NOT NULL,
+    `job_title` VARCHAR(191) NULL,
+    `department` VARCHAR(191) NULL,
+    `stakeholder_type` VARCHAR(191) NOT NULL,
+    `abstract_title` VARCHAR(500) NOT NULL,
+    `theme` VARCHAR(191) NOT NULL,
+    `sub_theme` VARCHAR(500) NULL,
+    `keywords` VARCHAR(500) NULL,
+    `abstract_text` TEXT NOT NULL,
+    `presentation_format` VARCHAR(191) NULL,
+    `original_file_name` VARCHAR(191) NULL,
+    `stored_file` VARCHAR(191) NULL,
+    `mime_type` VARCHAR(191) NULL,
+    `file_size` INTEGER NULL,
+    `status` VARCHAR(191) NOT NULL DEFAULT 'RECEIVED',
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `abstract_submission_tbl_reference_key`(`reference`),
+    INDEX `abstract_submission_tbl_email_idx`(`email`),
+    INDEX `abstract_submission_tbl_theme_idx`(`theme`),
+    INDEX `abstract_submission_tbl_status_idx`(`status`),
+    INDEX `abstract_submission_tbl_createdAt_idx`(`createdAt`),
+    PRIMARY KEY (`submission_id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
