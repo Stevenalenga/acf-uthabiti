@@ -1,5 +1,6 @@
 import { PageHero, PageSection, SecondaryLink } from "@/components/site/PageShell";
 import AbstractSubmitForm from "../AbstractSubmitForm";
+import { CFP_EVENT } from "@/lib/cfpConstants";
 
 export const metadata = {
   title: "Submit an abstract | Africa Childcare Forum Uganda 2027",
@@ -17,6 +18,12 @@ export default function CallForPapersSubmitPage() {
       >
         <SecondaryLink href="/call-for-papers" onDark>
           Read the Call for Papers
+        </SecondaryLink>
+        <SecondaryLink href={CFP_EVENT.abstractPdfPath} onDark download>
+          Download Call for Papers (PDF)
+        </SecondaryLink>
+        <SecondaryLink href="/call-for-session-proposals/submit" onDark>
+          Submit a session proposal
         </SecondaryLink>
       </PageHero>
       <PageSection>

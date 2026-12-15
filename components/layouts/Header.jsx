@@ -23,6 +23,7 @@ const ugandaLinks = [
 const topLinks = [
   { href: "/programme", label: "Programme" },
   { href: "/call-for-papers", label: "Papers" },
+  { href: "/call-for-session-proposals", label: "Proposals" },
   { href: "/partners", label: "Partners" },
   { href: "/resources", label: "Resources" },
   { href: "/news", label: "News" },

@@ -1,4 +1,5 @@
 import { PageHero, PageSection, PrimaryLink, SecondaryLink } from "@/components/site/PageShell";
+import { CFP_EVENT } from "@/lib/cfpConstants";
 
 const who = [
   "Academic researchers, universities, and policy think tanks.",
@@ -64,6 +65,12 @@ export default function CallForPapersPage() {
         lede="17–21 May 2027, Kampala, Uganda. Scientific and practitioner abstracts for Financing Africa’s Childcare Future."
       >
         <PrimaryLink href="/call-for-papers/submit">Submit an abstract</PrimaryLink>
+        <SecondaryLink href={CFP_EVENT.abstractPdfPath} onDark download>
+          Download Call for Papers (PDF)
+        </SecondaryLink>
+        <SecondaryLink href="/call-for-session-proposals" onDark>
+          Session proposals
+        </SecondaryLink>
       </PageHero>
 
       <PageSection>
@@ -172,16 +179,32 @@ export default function CallForPapersPage() {
           </table>
         </div>
         <div className="mt-6 max-w-3xl space-y-4">
-          <p className="text-lg text-gray-700">
-            Submit online by 31 January 2027. Enquiries:{" "}
-            <a href="mailto:acf@uthabitiafrica.org" className="font-semibold text-[#E5553C] hover:underline">
-              acf@uthabitiafrica.org
-            </a>
-            .
-          </p>
+          <div className="space-y-2 text-lg text-gray-700">
+            <p>
+              Submit online by 31 January 2027:{" "}
+              <a href={CFP_EVENT.abstractSubmitUrl} className="font-semibold text-[#E5553C] hover:underline break-all">
+                {CFP_EVENT.abstractSubmitUrl}
+              </a>
+            </p>
+            <p>
+              Enquiries:{" "}
+              <a href={`mailto:${CFP_EVENT.supportEmail}`} className="font-semibold text-[#E5553C] hover:underline">
+                {CFP_EVENT.supportEmail}
+              </a>
+            </p>
+            <p>
+              Download this Call:{" "}
+              <a href={CFP_EVENT.abstractPdfPath} className="font-semibold text-[#E5553C] hover:underline" download>
+                ACF Uganda 2027 Call for Papers (PDF)
+              </a>
+            </p>
+          </div>
           <div className="flex flex-wrap gap-3">
             <PrimaryLink href="/call-for-papers/submit">Submit an abstract</PrimaryLink>
-            <SecondaryLink href="/event-register">Register for the Forum</SecondaryLink>
+            <SecondaryLink href={CFP_EVENT.abstractPdfPath} download>
+              Download PDF
+            </SecondaryLink>
+            <SecondaryLink href="/call-for-session-proposals/submit">Submit a session proposal</SecondaryLink>
           </div>
         </div>
       </PageSection>

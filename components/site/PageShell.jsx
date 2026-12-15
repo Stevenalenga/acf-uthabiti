@@ -33,10 +33,13 @@ export function Prose({ children }) {
   return <div className="max-w-3xl space-y-4 text-lg leading-relaxed text-gray-700">{children}</div>;
 }
 
-export function PrimaryLink({ href, children }) {
+export function PrimaryLink({ href, children, download, target, rel }) {
   return (
     <a
       href={href}
+      download={download}
+      target={target}
+      rel={rel}
       className="inline-flex rounded-lg bg-[#E5553C] px-5 py-2.5 font-semibold text-white shadow transition hover:bg-[#cc4a35]"
     >
       {children}
@@ -44,10 +47,13 @@ export function PrimaryLink({ href, children }) {
   );
 }
 
-export function SecondaryLink({ href, children, onDark = false }) {
+export function SecondaryLink({ href, children, onDark = false, download, target, rel }) {
   return (
     <a
       href={href}
+      download={download}
+      target={target}
+      rel={rel}
       className={
         onDark
           ? "inline-flex rounded-lg border border-white/40 px-5 py-2.5 font-semibold text-white transition hover:bg-white/10"

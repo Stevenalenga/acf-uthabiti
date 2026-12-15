@@ -255,7 +255,7 @@ export default function CfpTrialPage() {
             ]}
           />
           <p className="mt-4 text-sm text-gray-700">
-            <strong>Submission:</strong> use the form below (trial link).
+            <strong>Submission:</strong> public form at /call-for-session-proposals/submit.
             <br />
             <strong>Payment details:</strong> TBC
             <br />
