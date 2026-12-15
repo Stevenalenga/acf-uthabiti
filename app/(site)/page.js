@@ -1,5 +1,5 @@
-import ACFUganda2027Page from "./acfuganda2027/page";
+import HomePage from "@/components/site/HomePage";
 
-export default function HomePage() {
-  return <ACFUganda2027Page />;
+export default function Page() {
+  return <HomePage />;
 }

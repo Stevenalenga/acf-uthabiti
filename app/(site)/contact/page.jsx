@@ -156,18 +156,23 @@ export default function ContactPage() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="max-w-3xl">
             <span className="inline-block mb-4 text-sm font-semibold tracking-wide text-[#E5553C] uppercase">
-              Contact
+              Africa Childcare Forum Secretariat
             </span>
 
             <h1 className="text-4xl sm:text-5xl font-extrabold text-gray-900">
-              Get in Touch
+              Connect with the Forum
             </h1>
 
             <p className="mt-6 text-lg text-gray-600">
-              We’d love to hear from you. Reach out for partnerships, registration
-              support, sponsorships, or general inquiries related to the Africa
-              Childcare Forum.
+              Whether you are interested in attending ACF Uganda 2027, submitting an abstract,
+              partnering with the Forum, sharing research or learning more, we welcome your enquiry.
             </p>
+            <dl className="mt-6 space-y-1 text-gray-700">
+              <div><span className="font-semibold">Forum:</span> 3rd Africa Childcare Forum</div>
+              <div><span className="font-semibold">Dates:</span> 17–21 May 2027</div>
+              <div><span className="font-semibold">Location:</span> Kampala, Uganda</div>
+              <div><span className="font-semibold">Theme:</span> Financing Africa’s Childcare Future</div>
+            </dl>
           </div>
         </div>
       </section>
@@ -182,8 +187,10 @@ export default function ContactPage() {
             </h2>
 
             <p className="text-gray-600 mb-10 max-w-md">
-              The Africa Childcare Forum secretariat, hosted by Collaborative
-              Action for Childcare, is available to support all official inquiries.
+              Use this form for registration and participation, abstracts, the programme,
+              partnerships and sponsorship, media, and research contributions. A dedicated
+              2027 telephone line will be added here if the organisers confirm a different number.
+              Until then, the secretariat contacts already published below remain in use.
             </p>
 
             <div className="space-y-6">

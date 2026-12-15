@@ -3,30 +3,70 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Menu, X, ArrowUp, ChevronDown } from "lucide-react";
 
-import {
-  Menu,
-  X,
-  ArrowUp,
-  ChevronDown,
-  Calendar,
-  Presentation,
-  LayoutGrid,
-  Globe,
-  Users,
-  Target,
-  HandCoins,
-} from "lucide-react";
+const aboutLinks = [
+  { href: "/about", label: "About ACF" },
+  { href: "/journey", label: "Our journey" },
+  { href: "/ACFKigali2025", label: "ACF Kigali 2025" },
+  { href: "/acf-mombasa-2026", label: "ACF Mombasa 2026" },
+];
+
+const ugandaLinks = [
+  { href: "/acfuganda2027", label: "Overview" },
+  { href: "/pillars", label: "Investment pillars" },
+  { href: "/investment-agenda", label: "Investment agenda" },
+  { href: "/young-parents", label: "Young parents" },
+  { href: "/participate", label: "Participate" },
+];
+
+const topLinks = [
+  { href: "/programme", label: "Programme" },
+  { href: "/call-for-papers", label: "Papers" },
+  { href: "/partners", label: "Partners" },
+  { href: "/resources", label: "Resources" },
+  { href: "/news", label: "News" },
+  { href: "/contact", label: "Contact" },
+];
+
+function DesktopMenu({ label, links, pathname, onNavigate }) {
+  const active = links.some((link) => pathname === link.href);
+  return (
+    <div className="group relative shrink-0">
+      <button
+        type="button"
+        className={`flex items-center gap-1 px-1 py-2 font-semibold whitespace-nowrap xl:px-1.5 ${
+          active ? "text-[#E5553C]" : "text-gray-700 group-hover:text-[#E5553C]"
+        }`}
+      >
+        {label}
+        <ChevronDown size={14} />
+      </button>
+      <div className="invisible absolute left-0 top-full z-20 min-w-56 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100">
+        <div className="rounded-xl bg-white p-2 shadow-xl ring-1 ring-gray-100">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={onNavigate}
+              className="block rounded-lg px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:text-[#E5553C]"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Header() {
   const pathname = usePathname();
-
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
-  const [forumDetailsOpen, setForumDetailsOpen] = useState(false);
-  const [previousConferencesOpen, setPreviousConferencesOpen] = useState(false);
-  const isMombasaArchive = pathname.startsWith("/acf-mombasa-2026");
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [ugandaOpen, setUgandaOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
@@ -36,7 +76,6 @@ export default function Header() {
     const onResize = () => {
       if (window.innerWidth >= 768) setOpen(false);
     };
-
     window.addEventListener("scroll", onScroll);
     window.addEventListener("resize", onResize);
     return () => {
@@ -45,275 +84,67 @@ export default function Header() {
     };
   }, []);
 
-  const handleNavClick = () => {
+  const closeMenus = () => {
     setOpen(false);
-    setForumDetailsOpen(false);
-    setPreviousConferencesOpen(false);
+    setAboutOpen(false);
+    setUgandaOpen(false);
   };
-  const getSectionHref = (href) =>
-    `${isMombasaArchive ? "/acf-mombasa-2026" : "/"}${href}`;
 
-  const ugandaSections = [
-  {
-    name: "Registration & Fees",
-    href: "#pricing",
-    icon: HandCoins,
-    desc: "Early Bird dates and registration fees",
-  },
-  {
-    name: "Background",
-    href: "#background",
-    icon: Globe,
-    desc: "Why childcare financing matters",
-  },
-  {
-    name: "Objectives",
-    href: "#objectives",
-    icon: Target,
-    desc: "The goals of the Uganda 2027 forum",
-  },
-  {
-    name: "Themes",
-    href: "#themes",
-    icon: Presentation,
-    desc: "Eight investment themes for childcare financing",
-  },
-  {
-    name: "Participants",
-    href: "#audience",
-    icon: Users,
-    desc: "Who the forum brings together",
-  },
-  {
-    name: "Expected outcomes",
-    href: "#outcomes",
-    icon: Target,
-    desc: "What the forum aims to achieve",
-  },
-  {
-    name: "Format",
-    href: "#format",
-    icon: Calendar,
-    desc: "How the five-day forum will work",
-  },
-];
-  const mombasaSections = [
-    {
-      name: "Full event overview",
-      href: "/acf-mombasa-2026",
-      icon: Globe,
-      desc: "Event background, highlights and key information",
-    },
-    {
-      name: "Forum sessions",
-      href: "#sessions",
-      icon: Presentation,
-      desc: "Explore session formats and topics",
-    },
-    {
-      name: "Why attend",
-      href: "#why-attend",
-      icon: Target,
-      desc: "The forum’s purpose and value",
-    },
-    {
-      name: "Participation",
-      href: "#participation",
-      icon: Users,
-      desc: "Ways to take part in the forum",
-    },
-    {
-      name: "Who should attend",
-      href: "#who-should-attend",
-      icon: Users,
-      desc: "Stakeholders and leaders at the forum",
-    },
-    {
-      name: "Pre-conference",
-      href: "#preconference",
-      icon: Calendar,
-      desc: "Preparatory dialogues and engagements",
-    },
-    {
-      name: "Exhibitions",
-      href: "#exhibitions",
-      icon: LayoutGrid,
-      desc: "Innovation and knowledge showcases",
-    },
-  ];
-  const sections = isMombasaArchive ? mombasaSections : ugandaSections;
+  const linkClass = (href) =>
+    `shrink-0 px-1 py-2 font-semibold whitespace-nowrap xl:px-1.5 ${
+      pathname === href ? "text-[#E5553C]" : "text-gray-700 hover:text-[#E5553C]"
+    }`;
 
   return (
     <>
-      {/* HEADER */}
       <header
-        className={`fixed w-full z-50 transition-all duration-300 ${
-          scrolled ? "bg-white shadow-md" : "bg-white"
+        className={`fixed w-full z-50 bg-white transition-all duration-300 ${
+          scrolled ? "shadow-md" : ""
         }`}
       >
         <div
-          className={`w-full px-3 sm:px-4 lg:px-6 2xl:px-8 flex items-center gap-3 lg:gap-4 transition-all duration-300 ${
-            scrolled ? "py-2.5" : "py-3.5"
+          className={`flex w-full items-center gap-2 px-3 transition-all duration-300 sm:px-4 lg:gap-3 lg:px-5 ${
+            scrolled ? "py-2" : "py-3"
           }`}
         >
-          {/* LOGO */}
-          <Link
-            href="/"
-            className="flex shrink-0 items-center rounded-lg bg-[#124126] px-2 py-1.5 sm:px-3"
-          >
+          <Link href="/" className="flex shrink-0 items-center rounded-lg bg-[#124126] px-2 py-1.5">
             <img
               src="/uganda2027/acf-uganda-logo-white.png"
               alt="Africa Childcare Forum Uganda 2027"
-              className="h-10 w-auto max-w-[145px] object-contain transition-all duration-300 sm:h-12"
+              className="h-10 w-auto max-w-[130px] object-contain sm:h-11"
             />
           </Link>
 
-          {/* DESKTOP NAV — same row as logo and Register */}
-          <nav className="hidden md:flex min-w-0 flex-1 items-center justify-between gap-x-0.5 overflow-visible text-[11px] lg:gap-x-1 lg:text-[14px] leading-none">
-            <Link
-              href="/"
-              className={`shrink-0 px-0.5 lg:px-1.5 py-2 font-semibold whitespace-nowrap ${
-                pathname === "/"
-                  ? "text-[#E5553C]"
-                  : "text-gray-700 hover:text-[#E5553C]"
-              }`}
-            >
+          <nav className="hidden min-w-0 flex-1 items-center justify-end gap-x-0.5 text-[12px] lg:flex xl:gap-x-1 xl:text-[13.5px]">
+            <Link href="/" className={linkClass("/")}>
               Home
             </Link>
-
-            {/* MEGA DROPDOWN */}
-            <div className="relative group shrink-0">
-              <button
-                type="button"
-                aria-expanded={forumDetailsOpen}
-                onClick={() => setForumDetailsOpen((value) => !value)}
-                className="flex items-center justify-center gap-1 px-1 lg:px-2 py-2 font-semibold whitespace-nowrap text-gray-700 hover:text-[#E5553C]"
-              >
-                Forum Details
-                <ChevronDown size={16} />
-              </button>
-
-              <div className={`absolute left-1/2 top-full z-20 w-[min(720px,70vw)] -translate-x-1/2 pt-2 transition-all duration-200 ${
-                forumDetailsOpen
-                  ? "visible opacity-100"
-                  : "invisible pointer-events-none opacity-0"
-              }`}>
-                <div className="bg-white shadow-xl rounded-2xl p-6">
-                  <div className="grid grid-cols-2 gap-4">
-                    {sections.map((item, i) => {
-                      const Icon = item.icon;
-                      const href = item.href.startsWith("#")
-                        ? getSectionHref(item.href)
-                        : item.href;
-
-                      return (
-                        <Link
-                          key={i}
-                          href={href}
-                          onClick={handleNavClick}
-                          className="flex gap-4 p-3 rounded-lg hover:bg-gray-50 transition"
-                        >
-                          <div className="bg-[#FFF4F0] p-3 rounded-lg">
-                            <Icon size={20} className="text-[#E5553C]" />
-                          </div>
-
-                          <div>
-                            <p className="font-semibold text-base text-gray-900">
-                              {item.name}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                              {item.desc}
-                            </p>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <Link
-              href="/blog"
-              className={`shrink-0 px-0.5 lg:px-1.5 py-2 font-semibold whitespace-nowrap ${
-                pathname.startsWith("/blog")
-                  ? "text-[#E5553C]"
-                  : "text-gray-700 hover:text-[#E5553C]"
-              }`}
-            >
-              Blog
-            </Link>
-
-            <div className="relative group shrink-0">
-              <button
-                type="button"
-                aria-expanded={previousConferencesOpen}
-                onClick={() => setPreviousConferencesOpen((value) => !value)}
-                className={`flex items-center gap-1 px-0.5 lg:px-1.5 py-2 font-semibold whitespace-nowrap ${
-                  isMombasaArchive || pathname === "/kigali" || pathname === "/ACFKigali2025" || pathname === "/event"
-                    ? "text-[#E5553C]"
-                    : "text-gray-700 hover:text-[#E5553C]"
-                }`}
-              >
-                Previous Conferences
-                <ChevronDown size={16} />
-              </button>
-              <div className={`absolute left-0 top-full z-20 min-w-56 pt-2 transition-all duration-200 ${
-                previousConferencesOpen
-                  ? "visible opacity-100"
-                  : "invisible pointer-events-none opacity-0"
-              }`}>
-                <div className="rounded-xl bg-white p-2 shadow-xl ring-1 ring-gray-100">
-                  <Link
-                    href="/ACFKigali2025"
-                    onClick={handleNavClick}
-                    className="block rounded-lg px-4 py-3 font-semibold text-gray-700 hover:bg-gray-50 hover:text-[#E5553C]"
-                  >
-                    ACF Kigali 2025
-                  </Link>
-                  <Link
-                    href="/acf-mombasa-2026"
-                    onClick={handleNavClick}
-                    className="block rounded-lg px-4 py-3 font-semibold text-gray-700 hover:bg-gray-50 hover:text-[#E5553C]"
-                  >
-                    ACF Mombasa 2026
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <Link
-              href="/contact"
-              className={`shrink-0 px-0.5 lg:px-1.5 py-2 font-semibold whitespace-nowrap ${
-                pathname === "/contact"
-                  ? "text-[#E5553C]"
-                  : "text-gray-700 hover:text-[#E5553C]"
-              }`}
-            >
-              Contact
-            </Link>
+            <DesktopMenu label="About" links={aboutLinks} pathname={pathname} onNavigate={closeMenus} />
+            <DesktopMenu label="Uganda 2027" links={ugandaLinks} pathname={pathname} onNavigate={closeMenus} />
+            {topLinks.map((link) => (
+              <Link key={link.href} href={link.href} className={linkClass(link.href)}>
+                {link.label}
+              </Link>
+            ))}
           </nav>
 
-          {/* Pay Invoice + Register stay clear of the overflowing nav */}
-          <div className="relative z-20 ml-auto md:ml-0 flex shrink-0 items-center gap-3 lg:gap-4">
+          <div className="relative z-20 ml-auto flex shrink-0 items-center gap-2 lg:ml-2 lg:gap-3">
             <Link
               href="/pay"
-              className={`hidden md:inline-flex whitespace-nowrap px-1 lg:px-2 py-2 text-[12.5px] lg:text-[14px] font-semibold ${
-                pathname === "/pay"
-                  ? "text-[#E5553C]"
-                  : "text-gray-700 hover:text-[#E5553C]"
+              className={`hidden whitespace-nowrap px-1 py-2 text-[12px] font-semibold md:inline-flex xl:text-[13.5px] ${
+                pathname === "/pay" ? "text-[#E5553C]" : "text-gray-700 hover:text-[#E5553C]"
               }`}
             >
               Pay Invoice
             </Link>
             <Link
               href="/event-register"
-              className="whitespace-nowrap bg-[#E5553C] text-white px-3 lg:px-4 py-2 rounded-lg text-[12.5px] lg:text-[14px] font-semibold shadow hover:bg-[#cc4a35] transition"
+              className="whitespace-nowrap rounded-lg bg-[#E5553C] px-3 py-2 text-[12px] font-semibold text-white shadow transition hover:bg-[#cc4a35] xl:px-4 xl:text-[13.5px]"
             >
               Register 2027
             </Link>
             <button
-              className="md:hidden text-gray-700"
+              className="text-gray-700 lg:hidden"
               onClick={() => setOpen(!open)}
               aria-label={open ? "Close menu" : "Open menu"}
             >
@@ -322,109 +153,62 @@ export default function Header() {
           </div>
         </div>
 
-        {/* MOBILE MENU */}
         {open && (
-          <div className="md:hidden bg-white shadow-lg">
-            <div className="px-6 py-6 space-y-6 text-base">
-              <Link
-                href="/"
-                onClick={() => setOpen(false)}
-                className="block font-semibold text-gray-700"
-              >
+          <div className="bg-white shadow-lg lg:hidden">
+            <div className="space-y-4 px-6 py-6 text-base">
+              <Link href="/" onClick={closeMenus} className="block font-semibold text-gray-700">
                 Home
               </Link>
-
               <div>
                 <button
                   type="button"
-                  aria-expanded={forumDetailsOpen}
-                  onClick={() => setForumDetailsOpen((value) => !value)}
-                  className="mb-3 flex w-full items-center justify-between text-left text-sm font-semibold text-gray-500"
+                  onClick={() => setAboutOpen((value) => !value)}
+                  className="flex w-full items-center justify-between font-semibold text-gray-700"
                 >
-                  Forum Details
+                  About
                   <ChevronDown size={16} />
                 </button>
-
-                {forumDetailsOpen && <div className="space-y-3">
-                  {sections.map((item, i) => {
-                    const Icon = item.icon;
-                    const href = item.href.startsWith("#")
-                      ? getSectionHref(item.href)
-                      : item.href;
-
-                    return (
-                      <Link
-                        key={i}
-                        href={href}
-                        onClick={handleNavClick}
-                        className="flex items-center gap-3 text-gray-700"
-                      >
-                        <Icon size={18} className="text-[#E5553C]" />
-                        {item.name}
+                {aboutOpen && (
+                  <div className="mt-2 space-y-2 pl-3">
+                    {aboutLinks.map((link) => (
+                      <Link key={link.href} href={link.href} onClick={closeMenus} className="block text-gray-600">
+                        {link.label}
                       </Link>
-                    );
-                  })}
-                </div>}
-              </div>
-
-              <Link
-                href="/blog"
-                onClick={() => setOpen(false)}
-                className="block font-semibold text-gray-700"
-              >
-                Blog
-              </Link>
-
-              <div>
-                <button
-                  type="button"
-                  aria-expanded={previousConferencesOpen}
-                  onClick={() => setPreviousConferencesOpen((value) => !value)}
-                  className="mb-3 flex w-full items-center justify-between text-left font-semibold text-gray-700"
-                >
-                  Previous Conferences
-                  <ChevronDown size={16} />
-                </button>
-                {previousConferencesOpen && (
-                  <div className="space-y-3 pl-3">
-                    <Link
-                      href="/ACFKigali2025"
-                      onClick={handleNavClick}
-                      className="block font-semibold text-gray-600"
-                    >
-                      ACF Kigali 2025
-                    </Link>
-                    <Link
-                      href="/acf-mombasa-2026"
-                      onClick={handleNavClick}
-                      className="block font-semibold text-gray-600"
-                    >
-                      ACF Mombasa 2026
-                    </Link>
+                    ))}
                   </div>
                 )}
               </div>
-
-              <Link
-                href="/contact"
-                onClick={() => setOpen(false)}
-                className="block font-semibold text-gray-700"
-              >
-                Contact
-              </Link>
-
-              <Link
-                href="/pay"
-                onClick={() => setOpen(false)}
-                className="block font-semibold text-gray-700"
-              >
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setUgandaOpen((value) => !value)}
+                  className="flex w-full items-center justify-between font-semibold text-gray-700"
+                >
+                  Uganda 2027
+                  <ChevronDown size={16} />
+                </button>
+                {ugandaOpen && (
+                  <div className="mt-2 space-y-2 pl-3">
+                    {ugandaLinks.map((link) => (
+                      <Link key={link.href} href={link.href} onClick={closeMenus} className="block text-gray-600">
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {topLinks.map((link) => (
+                <Link key={link.href} href={link.href} onClick={closeMenus} className="block font-semibold text-gray-700">
+                  {link.label}
+                </Link>
+              ))}
+              <Link href="/pay" onClick={closeMenus} className="block font-semibold text-gray-700">
                 Pay Invoice
               </Link>
-
               <Link
                 href="/event-register"
-                onClick={() => setOpen(false)}
-                className="block text-center bg-[#E5553C] text-white py-3 rounded-lg font-semibold"
+                onClick={closeMenus}
+                className="block rounded-lg bg-[#E5553C] py-3 text-center font-semibold text-white"
               >
                 Register for Uganda 2027
               </Link>
@@ -433,16 +217,12 @@ export default function Header() {
         )}
       </header>
 
-      {/* Offset for fixed header */}
-      <div className="h-[5.5rem] sm:h-[6rem]" aria-hidden />
+      <div className="h-[4.75rem] sm:h-[5.25rem]" aria-hidden />
 
-      {/* SCROLL TO TOP */}
       {showTop && (
         <button
-          onClick={() =>
-            window.scrollTo({ top: 0, behavior: "smooth" })
-          }
-          className="fixed bottom-6 right-6 z-50 bg-[#E5553C] text-white p-3 rounded-full shadow-lg hover:bg-[#cc4a35]"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="fixed bottom-6 right-6 z-50 rounded-full bg-[#E5553C] p-3 text-white shadow-lg hover:bg-[#cc4a35]"
         >
           <ArrowUp size={20} />
         </button>
