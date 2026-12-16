@@ -1,19 +1,43 @@
-const links = [
-  { href: "/about", label: "About ACF" },
-  { href: "/journey", label: "Our journey" },
-  { href: "/acfuganda2027", label: "ACF Uganda 2027" },
-  { href: "/pillars", label: "Investment pillars" },
-  { href: "/investment-agenda", label: "Investment agenda" },
-  { href: "/programme", label: "Programme and speakers" },
-  { href: "/call-for-papers", label: "Call for papers" },
-  { href: "/participate", label: "Participate" },
-  { href: "/partners", label: "Partners" },
-  { href: "/resources", label: "Knowledge and resources" },
-  { href: "/news", label: "News and media" },
-  { href: "/contact", label: "Contact" },
-  { href: "/accountability", label: "Accountability" },
-  { href: "/privacy", label: "Privacy notice" },
-  { href: "/terms", label: "Website terms" },
+const groups = [
+  {
+    title: "ACF Uganda 2027",
+    links: [
+      { href: "/acfuganda2027", label: "The 2027 Forum" },
+      { href: "/participate", label: "Participate" },
+      { href: "/call-for-papers", label: "Call for papers" },
+      { href: "/partners", label: "Partners" },
+      { href: "/contact", label: "Contact" },
+      { href: "/event-register", label: "Register" },
+    ],
+  },
+  {
+    title: "Our Journey",
+    links: [
+      { href: "/about", label: "About ACF" },
+      { href: "/journey", label: "The journey so far" },
+      { href: "/ACFKigali2025", label: "ACF Kigali 2025" },
+      { href: "/acf-mombasa-2026", label: "ACF Mombasa 2026" },
+    ],
+  },
+  {
+    title: "Future Forums & Events",
+    links: [
+      { href: "/future-forums", label: "A continuing platform" },
+      { href: "/future-forums#nigeria", label: "ACF Nigeria 2029" },
+      { href: "/future-forums#eswatini", label: "ACF Eswatini 2030" },
+    ],
+  },
+  {
+    title: "Knowledge Hub",
+    links: [
+      { href: "/knowledge", label: "Knowledge Hub" },
+      { href: "/resources", label: "Resources" },
+      { href: "/news", label: "News and media" },
+      { href: "/blog", label: "Blog" },
+      { href: "/privacy", label: "Privacy notice" },
+      { href: "/terms", label: "Website terms" },
+    ],
+  },
 ];
 
 export default function Footer() {
@@ -36,17 +60,21 @@ export default function Footer() {
             Social media links will be published here when confirmed.
           </p>
         </div>
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-[#aaa]">Quick links</p>
-          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-            {links.map((link) => (
-              <li key={link.href}>
-                <a href={link.href} className="text-[#E5553C] hover:text-white">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+        <div className="grid grid-cols-2 gap-6">
+          {groups.map((group) => (
+            <div key={group.title}>
+              <p className="text-sm font-semibold uppercase tracking-wide text-[#aaa]">{group.title}</p>
+              <ul className="mt-3 space-y-2 text-sm">
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href} className="text-[#E5553C] hover:text-white">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
       <div className="border-t border-white/10">

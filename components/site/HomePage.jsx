@@ -49,7 +49,7 @@ export default function HomePage() {
   return (
     <main className="bg-white text-gray-900">
       <section
-        className="relative flex min-h-[calc(100svh-5.25rem)] items-center overflow-hidden text-white"
+        className="relative flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden text-white"
         style={{
           backgroundImage:
             "linear-gradient(135deg, rgba(14,60,28,0.94), rgba(11,39,22,0.88), rgba(250,180,74,0.45)), url('/uganda2027/uganda.png')",
