@@ -31,6 +31,7 @@ export default function ParticipatePage() {
       >
         <PrimaryLink href="/event-register">Register for the Forum</PrimaryLink>
         <SecondaryLink href="/call-for-papers/submit" onDark>Submit an Abstract</SecondaryLink>
+        <SecondaryLink href="/call-for-session-proposals/submit" onDark>Submit a Session Proposal</SecondaryLink>
       </PageHero>
       <PageSection>
         <div className="grid gap-4 md:grid-cols-2">

@@ -15,6 +15,7 @@ const menus = [
       { href: "/investment-agenda", label: "Investment agenda" },
       { href: "/programme", label: "Programme and speakers" },
       { href: "/call-for-papers", label: "Call for papers" },
+      { href: "/call-for-session-proposals", label: "Session proposals" },
       { href: "/participate", label: "Participate" },
       { href: "/partners", label: "Partners" },
       { href: "/young-parents", label: "Young parents" },

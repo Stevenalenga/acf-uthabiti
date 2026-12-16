@@ -19,6 +19,7 @@ export default function ACFUganda2027Page() {
       >
         <PrimaryLink href="/event-register">Register for the Forum</PrimaryLink>
         <SecondaryLink href="/call-for-papers/submit" onDark>Submit an Abstract</SecondaryLink>
+        <SecondaryLink href="/call-for-session-proposals/submit" onDark>Submit a Session Proposal</SecondaryLink>
         <SecondaryLink href="/partners" onDark>Partner with ACF Uganda 2027</SecondaryLink>
       </PageHero>
 

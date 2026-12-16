@@ -5,6 +5,7 @@ const groups = [
       { href: "/acfuganda2027", label: "The 2027 Forum" },
       { href: "/participate", label: "Participate" },
       { href: "/call-for-papers", label: "Call for papers" },
+      { href: "/call-for-session-proposals", label: "Session proposals" },
       { href: "/partners", label: "Partners" },
       { href: "/contact", label: "Contact" },
       { href: "/event-register", label: "Register" },
