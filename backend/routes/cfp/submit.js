@@ -19,6 +19,8 @@ import {
   isAllowedTheme,
   nextSubmissionReference,
   saveAbstractFile,
+  saveSubmissionRecord,
+  buildCfpSubmissionPdf,
   wordCount,
 } from "@/lib/cfp";
 import { CFP_LANGUAGES } from "@/lib/cfpConstants";
@@ -84,7 +86,7 @@ async function persistAndNotify({
 }) {
   let savedFile = null;
   try {
-    savedFile = await saveAbstractFile(file);
+    savedFile = await saveAbstractFile(file, kind);
   } catch (fileError) {
     return fail(fileError.message || "Could not save the uploaded file.");
   }
@@ -95,6 +97,7 @@ async function persistAndNotify({
   const row = await prisma.abstract_submission_tbl.create({
     data: {
       reference,
+      kind,
       full_name: fullName,
       email,
       phone: phone || null,
@@ -128,6 +131,53 @@ async function persistAndNotify({
       status: "RECEIVED",
     },
   });
+
+  const recordPayload = {
+    kind,
+    reference,
+    submissionId: String(row.submission_id),
+    fullName,
+    email,
+    phone,
+    country,
+    organization,
+    jobTitle,
+    stakeholderType,
+    abstractTitle,
+    theme,
+    subTheme,
+    keywords,
+    abstractText,
+    presentationFormat,
+    duration,
+    preferredTiming,
+    language,
+    coOrganisers,
+    sessionDesign,
+    expectedOutcomes,
+    authors,
+    targetAudience,
+    learningObjectives,
+    materials,
+    focusAreas,
+    feeConfirmed: Boolean(feeConfirmed),
+    originalFileName: savedFile?.originalName || null,
+    storedFile: savedFile?.storedFile || null,
+    createdAt: row.createdAt,
+  };
+
+  try {
+    await saveSubmissionRecord(kind, reference, recordPayload);
+  } catch (recordError) {
+    console.error("CFP folder record failed:", recordError);
+  }
+
+  let recordPdf = null;
+  try {
+    recordPdf = await buildCfpSubmissionPdf(recordPayload);
+  } catch (pdfError) {
+    console.error("CFP submission PDF failed:", pdfError);
+  }
 
   const ackSubject = isAbstract
     ? `Abstract received — ${reference}`
@@ -168,14 +218,32 @@ async function persistAndNotify({
     });
   }
 
-  const notifyTo =
-    process.env.CFP_NOTIFY_EMAIL ||
-    process.env.EMAIL_TO ||
-    CFP_EVENT.supportEmail;
+  const notifyTo = [
+    ...new Set(
+      ["cac@uthabitiafrica.org", process.env.CFP_NOTIFY_EMAIL, process.env.EMAIL_TO]
+        .map((value) => String(value || "").trim())
+        .filter((value) => value.includes("@")),
+    ),
+  ].join(", ");
+  const attachments = [];
+  if (recordPdf) {
+    attachments.push({
+      filename: `${reference}-submission.pdf`,
+      content: recordPdf,
+      contentType: "application/pdf",
+    });
+  }
+  if (savedFile?.buffer) {
+    attachments.push({
+      filename: savedFile.originalName,
+      content: savedFile.buffer,
+      contentType: savedFile.mimeType,
+    });
+  }
   try {
     await transporter.sendMail({
       from: `"Africa Childcare Forum Secretariat" <${process.env.EMAIL_USER}>`,
-      to: notifyTo,
+      to: notifyTo || CFP_EVENT.supportEmail,
       cc: "steven.alenga@uthabitiafrica.org",
       replyTo: email,
       subject: notifySubject,
@@ -188,10 +256,26 @@ async function persistAndNotify({
         title: abstractTitle,
         theme,
         stakeholder: stakeholderType,
+        hasUpload: Boolean(savedFile?.storedFile),
       }),
+      attachments,
+    });
+    await logMail({
+      kind: "CFP_NOTIFY",
+      to: notifyTo || CFP_EVENT.supportEmail,
+      document: reference,
+      status: "SENT",
+      attachments: attachments.map((item) => item.filename).join(", "),
     });
   } catch (notifyError) {
     console.error("CFP secretariat notify failed:", notifyError);
+    await logMail({
+      kind: "CFP_NOTIFY",
+      to: notifyTo || CFP_EVENT.supportEmail,
+      document: reference,
+      status: "FAILED",
+      error: notifyError?.message || String(notifyError),
+    });
   }
 
   return Response.json(

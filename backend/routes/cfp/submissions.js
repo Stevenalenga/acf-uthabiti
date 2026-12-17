@@ -18,6 +18,7 @@ export async function GET(req) {
       data: rows.map((row) => ({
         submissionId: String(row.submission_id),
         reference: row.reference,
+        kind: row.kind,
         fullName: row.full_name,
         email: row.email,
         phone: row.phone,

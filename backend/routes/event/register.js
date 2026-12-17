@@ -8,6 +8,7 @@ import {
   getRegistrationFee,
   keGovernmentOfficialUsdAmount,
 } from "@/lib/documents/constants";
+import { getLiveRegistrationEvent } from "@/lib/events";
 
 export async function POST(req) {
   try {
@@ -164,9 +165,7 @@ export async function POST(req) {
       );
     }
 
-    const event = await prisma.event_tbl.findFirst({
-      where: { isActive: true },
-    });
+    const event = await getLiveRegistrationEvent();
 
     if (!event) {
       return Response.json(

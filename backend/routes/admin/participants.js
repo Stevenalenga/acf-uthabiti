@@ -10,6 +10,7 @@ import {
 function buildWhere(searchParams) {
   const name = searchParams.get("name")?.trim();
   const eventIdRaw = searchParams.get("eventId")?.trim();
+  const eventCode = searchParams.get("eventCode")?.trim();
   const paymentStatus = searchParams.get("paymentStatus")?.trim();
   const phase = searchParams.get("phase")?.trim();
   const type = searchParams.get("type")?.trim();
@@ -42,6 +43,9 @@ function buildWhere(searchParams) {
     }),
     ...(eventId != null && {
       event_id: eventId,
+    }),
+    ...(eventCode && {
+      event: { code: eventCode },
     }),
     ...(phase && { phase }),
     ...(type && { type }),
@@ -134,6 +138,7 @@ export async function GET(req) {
       }),
       prisma.participant_registration_tbl.count({ where }),
       prisma.participant_registration_tbl.findMany({
+        where,
         select: {
           paid: true,
           payments: {

@@ -89,7 +89,10 @@ export default function CfpInboxPage() {
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-mono text-sm text-[#E5553C]">{row.reference}</p>
+                  <p className="font-mono text-sm text-[#E5553C]">
+                    {row.reference}
+                    {row.kind ? ` · ${row.kind}` : ""}
+                  </p>
                   <h2 className="text-lg font-semibold">{row.abstractTitle}</h2>
                   <p className="text-sm text-gray-600">
                     {row.fullName} · {row.organization} · {row.country}

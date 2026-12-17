@@ -50,7 +50,10 @@ const EMPTY_FILTERS = {
   profession: "",
 };
 
-export default function ParticipantsPage() {
+export default function ParticipantsPage({
+  eventCode = "ACFMombasa2026",
+  eventLabel = "ACF Mombasa 2026",
+}) {
   const { showToast } = useToast();
   const [authorized, setAuthorized] = useState(false);
   const [pin, setPin] = useState("");
@@ -108,6 +111,7 @@ export default function ParticipantsPage() {
         const query = new URLSearchParams({
           page: String(page),
           limit: String(meta.limit),
+          ...(eventCode ? { eventCode } : {}),
           ...Object.fromEntries(
             Object.entries(filters).filter(([, value]) => value)
           ),
@@ -127,7 +131,7 @@ export default function ParticipantsPage() {
         setLoading(false);
       }
     },
-    [filters, meta.limit]
+    [filters, meta.limit, eventCode]
   );
 
   useEffect(() => {
@@ -139,10 +143,13 @@ export default function ParticipantsPage() {
     setFilters(EMPTY_FILTERS);
   };
 
-  const buildFilterQuery = () =>
-    new URLSearchParams(
+  const buildFilterQuery = () => {
+    const query = new URLSearchParams(
       Object.fromEntries(Object.entries(filters).filter(([, value]) => value))
     );
+    if (eventCode) query.set("eventCode", eventCode);
+    return query;
+  };
 
   const exportParticipants = async (format) => {
     try {
@@ -274,7 +281,7 @@ export default function ParticipantsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-orange-600 uppercase tracking-wide">
-              ACF Mombasa 2026
+              {eventLabel}
             </p>
             <h1 className="text-3xl font-bold text-gray-900 mt-1">
               Participant Registry
@@ -363,6 +370,7 @@ export default function ParticipantsPage() {
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder:text-gray-400 text-sm leading-normal focus:outline-none focus:ring-2 focus:ring-orange-500 [color-scheme:light]"
                 />
               </div>
+              {!eventCode && (
               <input
                 value={filters.eventId}
                 onChange={(e) =>
@@ -371,6 +379,7 @@ export default function ParticipantsPage() {
                 placeholder="Event ID (optional)"
                 className="w-full sm:w-44 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder:text-gray-400 px-3 py-2.5 text-sm leading-normal focus:outline-none focus:ring-2 focus:ring-orange-500 [color-scheme:light]"
               />
+              )}
             </div>
 
             <FilterTabs

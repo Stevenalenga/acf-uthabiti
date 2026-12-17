@@ -385,8 +385,8 @@ export default function MombasaArchive() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="relative">
               <img
-                src="/images/childcare-forum1.jpg"
-                alt="Africa Childcare Forum participants"
+                src="/images/mombasa-forum/why-attend.jpg"
+                alt="Delegates at ACF Mombasa 2026"
                 className="rounded-2xl shadow-xl object-cover w-full h-[420px]"
               />
             </div>
@@ -729,8 +729,8 @@ export default function MombasaArchive() {
             </div>
             <div className="mt-12 lg:mt-0 lg:w-1/2 flex justify-center">
               <img
-                src="/images/mission-image.jpg"
-                alt="Africa Childcare Mission"
+                src="/images/mombasa-forum/mission.jpg"
+                alt="ACF Mombasa 2026 welcome at Moi International Airport"
                 className="rounded-xl shadow-2xl w-full max-w-md object-cover"
               />
             </div>
@@ -1092,25 +1092,25 @@ export default function MombasaArchive() {
                 icon: Mic,
                 title: "Inspiring Keynotes",
                 text: "Hear from African and global leaders advancing childcare systems and the care economy.",
-                image: "/images/kigali-forum/keynote.jpg",
+                image: "/images/mombasa-forum/keynote.jpg",
               },
               {
                 icon: Users,
                 title: "Interactive Workshops",
                 text: "Hands-on sessions equipping participants with practical tools and strategies.",
-                image: "/images/kigali-forum/workshop.jpg",
+                image: "/images/mombasa-forum/workshop.jpg",
               },
               {
                 icon: Network,
                 title: "Networking Opportunities",
                 text: "Connect with policymakers, researchers, NGOs, and innovators across Africa.",
-                image: "/images/kigali-forum/network.jpg",
+                image: "/images/mombasa-forum/network.jpg",
               },
               {
                 icon: FileText,
                 title: "Research & Policy Presentations",
                 text: "Explore groundbreaking research shaping childcare systems and policies.",
-                image: "/images/kigali-forum/research.jpg",
+                image: "/images/mombasa-forum/research.jpg",
               },
             ].map((item, i) => {
               const Icon = item.icon;

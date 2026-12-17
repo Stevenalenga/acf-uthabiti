@@ -3,7 +3,6 @@ const mombasaArchiveRoutes = [
   "accommodation",
   "ceo-invites",
   "conference-details",
-  "event",
   "exhibitions-details",
   "field-visits",
   "livestream",

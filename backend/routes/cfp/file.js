@@ -13,15 +13,15 @@ export async function GET(req, { params }) {
   }
 
   const { file } = await params;
-  const buffer = await readAbstractFile(file);
+  const row = await prisma.abstract_submission_tbl.findFirst({
+    where: { stored_file: String(file) },
+    select: { original_file_name: true, kind: true },
+  });
+  const buffer = await readAbstractFile(file, row?.kind);
   if (!buffer) {
     return Response.json({ error: "File not found" }, { status: 404 });
   }
 
-  const row = await prisma.abstract_submission_tbl.findFirst({
-    where: { stored_file: String(file) },
-    select: { original_file_name: true },
-  });
   const downloadName = row?.original_file_name || file;
 
   return new Response(buffer, {
